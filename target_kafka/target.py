@@ -52,7 +52,13 @@ class TargetKafka(Target):
             th.BooleanType(),
             default=True,
             description="Include Meltano-specific metadata (_sdc_extracted_at, _sdc_received_at, etc.)",
-        )
+        ),
+        th.Property(
+            "common_topic",
+            th.StringType(),
+            default="",
+            description="When set, all streams are written to this topic; validation is disabled and each record gets a 'stream' field with the source stream name. When unset, each stream uses its name as the topic (with optional topic_prefix) and validation applies as configured.",
+        ),
     ).to_dict()
 
     default_sink_class = KafkaSink

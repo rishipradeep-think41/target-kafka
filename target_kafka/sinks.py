@@ -48,13 +48,18 @@ class KafkaSink(BatchSink):
         # Get batch size from config (default 100 from target.py)
         self._batch_size = self.config.get("batch_size", 100)
 
-        # Derive topic name from stream name with optional prefix
-        topic_prefix = self.config.get("topic_prefix", "")
-        self.topic_name = (
-            f"{topic_prefix}{stream_name}"
-            if topic_prefix
-            else stream_name
-        )
+        # Topic: common_topic (exact) or prefix + stream_name / stream_name
+        common_topic = self.config.get("common_topic") or ""
+        common_topic = common_topic.strip() if isinstance(common_topic, str) else ""
+        if common_topic:
+            self.topic_name = common_topic
+        else:
+            topic_prefix = self.config.get("topic_prefix", "")
+            self.topic_name = (
+                f"{topic_prefix}{stream_name}"
+                if topic_prefix
+                else stream_name
+            )
 
         self.logger.info(
             f"Initialized KafkaSink for stream '{stream_name}' → "
@@ -136,6 +141,12 @@ class KafkaSink(BatchSink):
         serializable = _JSON_ADAPTER.dump_python(key_values, mode="json")
         return json.dumps(serializable, sort_keys=True)
 
+    def get_validator(self):
+        """Disable record validation when common_topic is set (mixed schemas)."""
+        if (self.config.get("common_topic") or "").strip():
+            return None
+        return super().get_validator()
+
     def start_batch(self, context: dict) -> None:
         """Start a new batch.
 
@@ -161,6 +172,10 @@ class KafkaSink(BatchSink):
         # Optionally strip Singer/Meltano metadata before sending
         if not self.config.get("include_sdc_properties", True):
             record = {k: v for k, v in record.items() if not k.startswith("_sdc")}
+
+        # When using common_topic, add source stream name so consumers can route/filter
+        if (self.config.get("common_topic") or "").strip():
+            record["stream"] = self.stream_name
 
         self._batch.append(record)
 

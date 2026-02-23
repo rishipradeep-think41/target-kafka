@@ -72,4 +72,10 @@ plugins:
       description: Include Meltano-specific metadata (_sdc_extracted_at, _sdc_received_at, etc.)
       value: true
 
+    - name: common_topic
+      kind: string
+      label: Common Topic
+      description: When set, all streams write to this topic; validation is disabled and each record gets a "stream" field with the source stream name. When unset, each stream uses its name as the topic (with optional topic_prefix).
+      value: ""
+
     settings_group_validation: []

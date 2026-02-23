@@ -30,6 +30,9 @@ uv tool install git+https://github.com/your-org/target-kafka.git@main
 | batch_size | No | `100` | Number of records to batch before sending to Kafka |
 | compression_type | No | `snappy` | Kafka message compression: `none`, `gzip`, `snappy`, `lz4`, `zstd` |
 | include_sdc_properties | No | `true` | Include Meltano metadata (`_sdc_extracted_at`, `_sdc_received_at`, etc.) |
+| common_topic | No | — | When set, all streams write to this topic; each record gets a `stream` field with the source stream name and validation is disabled. When unset, each stream uses its name as the topic (with optional `topic_prefix`). |
+
+**Common topic (all streams to one topic):** Set `common_topic` (e.g. `raw-slack-events`) to send every stream to that single topic. The target adds a `stream` property to each record with the source stream name so consumers can filter or route. Schema validation is disabled in this mode because records from different streams may have different shapes. If the tap already sends a `stream` property, it is overwritten with the target’s stream name.
 
 A full list of supported settings and capabilities is available by running:
 
