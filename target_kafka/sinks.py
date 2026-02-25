@@ -173,8 +173,10 @@ class KafkaSink(BatchSink):
         if not self.config.get("include_sdc_properties", True):
             record = {k: v for k, v in record.items() if not k.startswith("_sdc")}
 
-        # When using common_topic, add source stream name so consumers can route/filter
-        if (self.config.get("common_topic") or "").strip():
+        # When using common_topic, optionally add source stream name so consumers can route/filter
+        if (self.config.get("common_topic") or "").strip() and self.config.get(
+            "add_stream_to_record", True
+        ):
             record["stream"] = self.stream_name
 
         self._batch.append(record)

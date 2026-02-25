@@ -59,6 +59,12 @@ class TargetKafka(Target):
             default="",
             description="When set, all streams are written to this topic; validation is disabled and each record gets a 'stream' field with the source stream name. When unset, each stream uses its name as the topic (with optional topic_prefix) and validation applies as configured.",
         ),
+        th.Property(
+            "add_stream_to_record",
+            th.BooleanType(),
+            default=True,
+            description="When common_topic is set, if true (default), add a 'stream' field to each record with the source stream name. Set to false to omit the stream field.",
+        ),
     ).to_dict()
 
     default_sink_class = KafkaSink
